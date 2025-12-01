@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleek & Animated Portfolio</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: white;
+            color: #1f2937; /* Dark Gray for text */
+            cursor: none; /* Hide default cursor */
+        }
+        /* Custom Red Cursor Effect */
+        .cursor-shadow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background: #ef4444; /* Red color */
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s ease, transform 0.1s linear;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.7), 0 0 30px rgba(239, 68, 68, 0.4);
+            mix-blend-mode: multiply; /* Optional: adds a nice blending effect */
+        }
+
+        /* Base styles for scroll animation (AOS - Animate On Scroll) */
+        .aos-item {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smooth easing */
+        }
+
+        .aos-item.aos-animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Specific styles for the Hero Section advanced animation */
+        .hero-title, .hero-subtitle, .hero-cta {
+            opacity: 0;
+        }
+        .hero-title { transition: opacity 1s 0.2s, transform 1s 0.2s; transform: translateY(30px); }
+        .hero-subtitle { transition: opacity 1s 0.4s, transform 1s 0.4s; transform: translateY(30px); }
+        .hero-cta { transition: opacity 1s 0.6s, transform 1s 0.6s; transform: translateY(30px); }
+        
+        .hero-title.loaded, .hero-subtitle.loaded, .hero-cta.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Styling for the focus state on interactive elements */
+        .btn-primary:focus-visible, .nav-link:focus-visible {
+            outline: 2px solid #ef4444;
+            outline-offset: 4px;
+        }
+        
+        /* Custom progress circle styles */
+        .progress-circle {
+            transition: stroke-dashoffset 2s ease-out;
+        }
+        /* Custom styles for the AI modal */
+        #ai-modal.hidden {
+            display: none;
+        }
+        #ai-modal:not(.hidden) {
+            display: flex;
+        }
+
+        /* ----------------------------------------------------------------- */
+        /* INFINITE SCROLL STYLES */
+        /* ----------------------------------------------------------------- */
+        .scroller {
+            overflow: hidden;
+            /* Creates a faded edge effect for infinite loop aesthetics */
+            mask: linear-gradient(90deg, transparent, white 5%, white 95%, transparent);
+        }
+
+        .scroller-inner {
+            width: max-content; /* Ensure the container is wide enough for duplicated content */
+            display: flex;
+            gap: 2rem; /* Spacing between cards/items */
+            animation: scroll 30s linear infinite; /* Default speed for skills */
+        }
+        
+        /* Faster scroll for Skills section */
+        #skills-scroller-inner {
+            animation-duration: 40s;
+        }
+
+        /* Slower scroll for Portfolio section (larger cards) */
+        #portfolio-scroller-inner {
+            animation-duration: 50s;
+        }
+
+        .scroller-inner.paused {
+            animation-play-state: paused;
+        }
+
+        /* Keyframe for infinite scroll: moves exactly half the content width */
+        @keyframes scroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* ----------------------------------------------------------------- */
+        /* TYPEWRITER STYLES */
+        /* ----------------------------------------------------------------- */
+        .typewriter-cursor {
+            border-right: 2px solid #ef4444; /* Red cursor */
+            animation: blink-cursor 0.75s step-end infinite;
+        }
+
+        @keyframes blink-cursor {
+            from, to { border-color: transparent }
+            50% { border-color: #ef4444; }
+        }
+
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Custom Cursor Shadow Element -->
+    <div id="cursor-shadow" class="cursor-shadow"></div>
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm shadow-md rounded-b-xl">
+        <nav class="max-w-7xl mx-auto px-6 lg:px-8 py-4 flex justify-between items-center">
+            <a href="#home" class="text-2xl font-extrabold text-red-600 hover:text-red-700 transition duration-300">
+                &lt;Dev/ KAMAL&gt;
+            </a>
+            <div class="space-x-4 hidden md:flex">
+                <a href="#home" class="nav-link text-gray-600 hover:text-red-600 font-medium transition duration-200 rounded-md p-2">Home</a>
+                <a href="#about" class="nav-link text-gray-600 hover:text-red-600 font-medium transition duration-200 rounded-md p-2">About</a>
+                <a href="#skills" class="nav-link text-gray-600 hover:text-red-600 font-medium transition duration-200 rounded-md p-2">Skills</a>
+                <a href="#portfolio" class="nav-link text-gray-600 hover:text-red-600 font-medium transition duration-200 rounded-md p-2">Work</a>
+                <a href="#reviews" class="nav-link text-gray-600 hover:text-red-600 font-medium transition duration-200 rounded-md p-2">Reviews</a>
+            </div>
+            <a href="#contact" class="hidden sm:inline-flex btn-primary bg-red-600 text-white px-5 py-2 rounded-full font-semibold shadow-lg hover:bg-red-700 transition duration-300 transform hover:scale-105">
+                Contact Me
+            </a>
+            <!-- Mobile Menu Placeholder (Not implemented for brevity, but a good feature) -->
+        </nav>
+    </header>
+
+    <main>
+        <!-- 1. Home Page (Hero Section) - Typewriter Effect Applied Here -->
+        <section id="home" class="min-h-[85vh] flex items-center bg-white py-20">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8 text-center">
+                <p id="hero-subtitle" class="hero-subtitle text-xl md:text-2xl font-medium text-red-600 mb-4 h-8 overflow-hidden">
+                    <span id="typewriter-text"></span>
+                </p>
+                <h1 id="hero-title" class="hero-title text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tight text-gray-900 leading-tight">
+                    Building <span class="text-red-600">Digital Dreams</span><br> One Pixel at a Time.
+                </h1>
+                <div id="hero-cta" class="hero-cta mt-10 space-x-4">
+                    <a href="#portfolio" class="btn-primary bg-red-600 text-white px-8 py-3 text-lg rounded-full font-bold shadow-xl shadow-red-500/30 hover:bg-red-700 transition duration-300 transform hover:-translate-y-1">
+                        View Portfolio
+                    </a>
+                    <a href="#about" class="btn-primary bg-gray-100 text-gray-800 px-8 py-3 text-lg rounded-full font-bold shadow-lg hover:bg-gray-200 transition duration-300 transform hover:-translate-y-1">
+                        Learn More
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. About Page -->
+        <section id="about" class="bg-emerald-50 py-24 aos-item">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="text-red-600 text-sm font-semibold uppercase tracking-widest">WHO I AM</span>
+                    <h2 class="text-4xl font-bold mt-2 mb-6">A Passionate Engineer with a Decade of Experience.</h2>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        I specialize in creating highly responsive and performant web applications. My philosophy centers on clean code, user-centric design, and continuous learning. From deep diving into JavaScript frameworks to optimizing backend architecture, I thrive on challenging projects that demand innovation.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed">
+                        Over the past ten years, I've contributed to successful startups and enterprise projects, focusing on robust scalability and seamless user experience. Let's build something exceptional together.
+                    </p>
+                    <a href="#contact" class="mt-8 inline-flex text-red-600 font-semibold border-b-2 border-red-600 pb-1 hover:border-red-800 transition duration-300">
+                        Get in Touch &rarr;
+                    </a>
+                </div>
+                <div class="relative overflow-hidden rounded-xl shadow-2xl">
+                    <img src="IMAGES/Profile.jpg" alt="Developer Headshot" class="w-full h-full object-cover transform hover:scale-105 transition duration-500 rounded-xl"/>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Skills Section - Infinite Scroll Applied Here -->
+        <section id="skills" class="bg-white py-24 aos-item">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8 text-center">
+                <span class="text-red-600 text-sm font-semibold uppercase tracking-widest">MY ARSENAL</span>
+                <h2 class="text-4xl font-bold mt-2 mb-12">Technologies I Master</h2>
+                
+                <!-- SCROLLER WRAPPER -->
+                <div id="skills-scroller" class="scroller">
+                    <div class="scroller-inner" id="skills-scroller-inner">
+                        <!-- Content Group (Must be exactly duplicated to ensure smooth loop) -->
+                        <div class="flex gap-8">
+                            <!-- Skill Card 1 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">💻</div>
+                                <h3 class="font-semibold text-lg">JavaScript (ES6+)</h3>
+                                <p class="text-sm text-gray-500">Core Language</p>
+                            </div>
+                            <!-- Skill Card 2 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">⚛️</div>
+                                <h3 class="font-semibold text-lg">React & Vue</h3>
+                                <p class="text-sm text-gray-500">Frontend Frameworks</p>
+                            </div>
+                            <!-- Skill Card 3 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">🛠️</div>
+                                <h3 class="font-semibold text-lg">Node.js / Express</h3>
+                                <p class="text-sm text-gray-500">Backend Runtime</p>
+                            </div>
+                            <!-- Skill Card 4 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">🗄️</div>
+                                <h3 class="font-semibold text-lg">Firestore & Mongo</h3>
+                                <p class="text-sm text-gray-500">Database</p>
+                            </div>
+                            <!-- Skill Card 5 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">☁️</div>
+                                <h3 class="font-semibold text-lg">AWS & Docker</h3>
+                                <p class="text-sm text-gray-500">DevOps / Cloud</p>
+                            </div>
+                            <!-- Skill Card 6 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">🎨</div>
+                                <h3 class="font-semibold text-lg">Tailwind CSS</h3>
+                                <p class="text-sm text-gray-500">Styling</p>
+                            </div>
+                        </div>
+
+                        <!-- DUPLICATED CONTENT GROUP (Essential for infinite loop) -->
+                        <div class="flex gap-8">
+                            <!-- Skill Card 1 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">💻</div>
+                                <h3 class="font-semibold text-lg">JavaScript (ES6+)</h3>
+                                <p class="text-sm text-gray-500">Core Language</p>
+                            </div>
+                            <!-- Skill Card 2 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">⚛️</div>
+                                <h3 class="font-semibold text-lg">React & Vue</h3>
+                                <p class="text-sm text-gray-500">Frontend Frameworks</p>
+                            </div>
+                            <!-- Skill Card 3 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">🛠️</div>
+                                <h3 class="font-semibold text-lg">Node.js / Express</h3>
+                                <p class="text-sm text-gray-500">Backend Runtime</p>
+                            </div>
+                            <!-- Skill Card 4 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">🗄️</div>
+                                <h3 class="font-semibold text-lg">Firestore & Mongo</h3>
+                                <p class="text-sm text-gray-500">Database</p>
+                            </div>
+                            <!-- Skill Card 5 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">☁️</div>
+                                <h3 class="font-semibold text-lg">AWS & Docker</h3>
+                                <p class="text-sm text-gray-500">DevOps / Cloud</p>
+                            </div>
+                            <!-- Skill Card 6 -->
+                            <div class="p-6 w-64 flex-shrink-0 bg-gray-50 rounded-xl shadow-lg hover:shadow-red-300 transition duration-300 transform hover:scale-105">
+                                <div class="text-4xl mb-3">🎨</div>
+                                <h3 class="font-semibold text-lg">Tailwind CSS</h3>
+                                <p class="text-sm text-gray-500">Styling</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Portfolio Section - Infinite Scroll Applied Here -->
+        <section id="portfolio" class="bg-emerald-50 py-24 aos-item">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8 text-center">
+                <span class="text-red-600 text-sm font-semibold uppercase tracking-widest">FEATURED WORK</span>
+                <h2 class="text-4xl font-bold mt-2 mb-12">My Latest Projects</h2>
+
+                <!-- SCROLLER WRAPPER -->
+                <div id="portfolio-scroller" class="scroller">
+                    <div class="scroller-inner portfolio-scroller-inner" id="portfolio-scroller-inner">
+                        <!-- Content Group 1 -->
+                        <div class="flex gap-8">
+                            <!-- Project Card 1: AI Integration Here -->
+                            <div class="w-[350px] flex-shrink-0 bg-white rounded-xl shadow-2xl overflow-hidden group">
+                                <div class="h-48 bg-gray-800 flex items-center justify-center relative">
+                                    <img src="IMAGES/ProJects (6).png" alt="Project 1" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition duration-500" onerror="this.onerror=null;this.src='https://placehold.co/600x400/10b981/ffffff?text=Project+Image';">
+                                    <div class="absolute inset-0 bg-red-600 opacity-20 group-hover:opacity-0 transition duration-500"></div>
+                                </div>
+                                <div class="p-6 text-left">
+                                    <h3 id="project-title-1" class="text-xl font-bold mb-2">Scalable E-Commerce Platform</h3>
+                                    <p id="project-details-1" class="text-gray-600 text-sm mb-4">React, Node.js, Firestore. Handled 10k+ daily transactions.</p>
+                                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-3 sm:space-y-0">
+                                        <a href="#" class="text-red-600 font-semibold hover:text-red-800 transition duration-300">View Case Study &rarr;</a>
+                                        <!-- AI Feature Button -->
+                                        <button onclick="showAIGenerationModal('project-title-1', 'project-details-1')" class="bg-emerald-600 text-white text-xs px-4 py-2 rounded-full font-medium hover:bg-emerald-700 transition duration-200 transform hover:scale-105 shadow-md">
+                                            Generate Summary ✨
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Project Card 2 -->
+                            <div class="w-[350px] flex-shrink-0 bg-white rounded-xl shadow-2xl overflow-hidden group">
+                                <div class="h-48 bg-gray-800 flex items-center justify-center relative">
+                                    <img src="IMAGES/ProJects (1).png" alt="Project 2" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition duration-500" onerror="this.onerror=null;this.src='https://placehold.co/600x400/ef4444/ffffff?text=Project+Image';">
+                                    <div class="absolute inset-0 bg-red-600 opacity-20 group-hover:opacity-0 transition duration-500"></div>
+                                </div>
+                                <div class="p-6 text-left">
+                                    <h3 class="text-xl font-bold mb-2">Real-time Analytics Dashboard</h3>
+                                    <p class="text-gray-600 text-sm mb-4">Vue.js, WebSockets, D3.js for data visualization.</p>
+                                    <a href="#" class="text-red-600 font-semibold hover:text-red-800 transition duration-300">View Case Study &rarr;</a>
+                                </div>
+                            </div>
+
+                            <!-- Project Card 3 -->
+                            <div class="w-[350px] flex-shrink-0 bg-white rounded-xl shadow-2xl overflow-hidden group">
+                                <div class="h-48 bg-gray-800 flex items-center justify-center relative">
+                                    <img src="IMAGES/ProJects (2).png" alt="Project 3" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition duration-500" onerror="this.onerror=null;this.src='https://placehold.co/600x400/3b82f6/ffffff?text=Project+Image';">
+                                    <div class="absolute inset-0 bg-red-600 opacity-20 group-hover:opacity-0 transition duration-500"></div>
+                                </div>
+                                <div class="p-6 text-left">
+                                    <h3 class="text-xl font-bold mb-2">Hybrid Mobile Application</h3>
+                                    <p class="text-gray-600 text-sm mb-4">React Native (for iOS/Android) and Express API.</p>
+                                    <a href="#" class="text-red-600 font-semibold hover:text-red-800 transition duration-300">View Case Study &rarr;</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DUPLICATED CONTENT GROUP 2 (Essential for infinite loop) -->
+                        <div class="flex gap-8">
+                            <!-- Project Card 1 Dupe -->
+                            <div class="w-[350px] flex-shrink-0 bg-white rounded-xl shadow-2xl overflow-hidden group">
+                                <div class="h-48 bg-gray-800 flex items-center justify-center relative">
+                                    <img src="IMAGES/ProJects (3).png" alt="Project 1" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition duration-500" onerror="this.onerror=null;this.src='https://placehold.co/600x400/10b981/ffffff?text=Project+Image';">
+                                    <div class="absolute inset-0 bg-red-600 opacity-20 group-hover:opacity-0 transition duration-500"></div>
+                                </div>
+                                <div class="p-6 text-left">
+                                    <h3 id="project-title-1-dupe" class="text-xl font-bold mb-2">Scalable E-Commerce Platform</h3>
+                                    <p id="project-details-1-dupe" class="text-gray-600 text-sm mb-4">React, Node.js, Firestore. Handled 10k+ daily transactions.</p>
+                                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-3 sm:space-y-0">
+                                        <a href="#" class="text-red-600 font-semibold hover:text-red-800 transition duration-300">View Case Study &rarr;</a>
+                                        <!-- Note: AI button only on the first card group for simplicity, but can be added here too -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Project Card 2 Dupe -->
+                            <div class="w-[350px] flex-shrink-0 bg-white rounded-xl shadow-2xl overflow-hidden group">
+                                <div class="h-48 bg-gray-800 flex items-center justify-center relative">
+                                    <img src="IMAGES/ProJects (4).png" alt="Project 2" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition duration-500" onerror="this.onerror=null;this.src='https://placehold.co/600x400/ef4444/ffffff?text=Project+Image';">
+                                    <div class="absolute inset-0 bg-red-600 opacity-20 group-hover:opacity-0 transition duration-500"></div>
+                                </div>
+                                <div class="p-6 text-left">
+                                    <h3 class="text-xl font-bold mb-2">Real-time Analytics Dashboard</h3>
+                                    <p class="text-gray-600 text-sm mb-4">Vue.js, WebSockets, D3.js for data visualization.</p>
+                                    <a href="#" class="text-red-600 font-semibold hover:text-red-800 transition duration-300">View Case Study &rarr;</a>
+                                </div>
+                            </div>
+
+                            <!-- Project Card 3 Dupe -->
+                            <div class="w-[350px] flex-shrink-0 bg-white rounded-xl shadow-2xl overflow-hidden group">
+                                <div class="h-48 bg-gray-800 flex items-center justify-center relative">
+                                    <img src="IMAGES/ProJects (5).png" alt="Project 3" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition duration-500" onerror="this.onerror=null;this.src='https://placehold.co/600x400/3b82f6/ffffff?text=Project+Image';">
+                                    <div class="absolute inset-0 bg-red-600 opacity-20 group-hover:opacity-0 transition duration-500"></div>
+                                </div>
+                                <div class="p-6 text-left">
+                                    <h3 class="text-xl font-bold mb-2">Hybrid Mobile Application</h3>
+                                    <p class="text-gray-600 text-sm mb-4">React Native (for iOS/Android) and Express API.</p>
+                                    <a href="#" class="text-red-600 font-semibold hover:text-red-800 transition duration-300">View Case Study &rarr;</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Client Satisfaction Circle & Reviews -->
+        <section id="reviews" class="bg-white py-24 aos-item">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8">
+                <div class="grid md:grid-cols-3 gap-12 items-center">
+                    <!-- Client Satisfaction Circle -->
+                    <div class="md:col-span-1 text-center aos-item" style="transition-delay: 100ms;">
+                        <div class="w-64 h-64 mx-auto relative">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                <!-- Background Circle -->
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#fecaca" stroke-width="8"></circle>
+                                <!-- Progress Circle (will be animated by JS) -->
+                                <circle id="satisfaction-progress" class="progress-circle" cx="50" cy="50" r="45" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span id="satisfaction-percent" class="text-5xl font-extrabold text-red-600">0%</span>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold mt-6">Client Satisfaction Score</h3>
+                        <p class="text-gray-500">Validated by 50+ successful projects.</p>
+                    </div>
+
+                    <!-- Client Reviews -->
+                    <div class="md:col-span-2 aos-item">
+                        <span class="text-red-600 text-sm font-semibold uppercase tracking-widest">TESTIMONIALS</span>
+                        <h2 class="text-4xl font-bold mt-2 mb-8">What Clients Say</h2>
+                        
+                        <div class="space-y-6">
+                            <!-- Review 1 -->
+                            <blockquote class="p-6 bg-emerald-50 rounded-xl shadow-md border-l-4 border-red-600">
+                                <p class="italic text-gray-700">"The level of technical expertise and attention to detail was unmatched. Jake delivered a platform that exceeded our performance benchmarks and finished ahead of schedule."</p>
+                                <footer class="mt-4 font-semibold text-gray-800">- Sarah L., Tech Director at Nexus Corp</footer>
+                            </blockquote>
+                            <!-- Review 2 -->
+                            <blockquote class="p-6 bg-emerald-50 rounded-xl shadow-md border-l-4 border-red-600">
+                                <p class="italic text-gray-700">"Responsive, creative, and a true partner. The complex animations he implemented on our homepage brought our brand to life. Absolutely 100% satisfied."</p>
+                                <footer class="mt-4 font-semibold text-gray-800">- Mike T., CEO of Creative Solutions</footer>
+                            </footer>
+                            <blockquote class="p-6 bg-emerald-50 rounded-xl shadow-md border-l-4 border-red-600">
+                                <p class="italic text-gray-700">"Jake's ability to integrate modern AI solutions into our existing stack was a game-changer. Highly recommend for innovative projects."</p>
+                                <footer class="mt-4 font-semibold text-gray-800">- David K., Founder of Innovate Labs</footer>
+                            </blockquote>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Contact Section (Simple Footer) -->
+        <section id="contact" class="bg-gray-800 py-16">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8 text-center text-white">
+                <h2 class="text-3xl font-bold mb-4">Ready to start your next project?</h2>
+                <p class="text-gray-400 mb-8">Let's connect and transform your ideas into reality.</p>
+                <a href="khanudinkhan290@gmail.com" class="btn-primary bg-red-600 text-white px-8 py-3 text-lg rounded-full font-bold shadow-xl hover:bg-red-700 transition duration-300 transform hover:scale-105">
+                    Email Me Today
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-6 text-center">
+        <p>&copy; 2020 Kamal ud din.</p>
+    </footer>
+
+    <!-- AI Generation Modal -->
+    <div id="ai-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center p-4 z-[100]">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl p-6 transform transition-all">
+            <h3 id="modal-title" class="text-2xl font-bold mb-4 text-red-600">Generated Project Case Study</h3>
+            <div id="modal-content" class="text-gray-700 max-h-96 overflow-y-auto p-4 border rounded-lg bg-gray-50">
+                <div id="ai-loader" class="hidden flex flex-col items-center justify-center text-center py-8">
+                    <svg class="animate-spin h-8 w-8 text-red-600 mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <p class="text-lg font-medium">Generating detailed summary...</p>
+                </div>
+                <p id="ai-output" class="whitespace-pre-wrap leading-relaxed"></p>
+            </div>
+            <button onclick="document.getElementById('ai-modal').classList.add('hidden')" class="mt-6 w-full bg-gray-200 text-gray-800 px-4 py-2 rounded-full font-semibold hover:bg-gray-300 transition duration-300">
+                Close
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        const SATISFACTION_RATE = 95; // The target percentage for the circle
+        const TOTAL_CIRCUMFERENCE = 2 * Math.PI * 45; // 2 * pi * r (r=45 from SVG)
+        
+        // Gemini API Configuration
+        const API_MODEL = "gemini-2.5-flash-preview-09-2025";
+        const apiKey = ""; 
+
+        // -----------------------------------------------------------------
+        // GEMINI API UTILITY
+        // -----------------------------------------------------------------
+        async function makeApiCall(systemPrompt, userQuery, maxRetries = 5, delay = 1000) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${API_MODEL}:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 429 && i < maxRetries - 1) {
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            delay *= 2; 
+                            continue;
+                        }
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) {
+                        return text;
+                    } else {
+                        throw new Error("Invalid API response structure or empty content.");
+                    }
+                } catch (error) {
+                    if (i === maxRetries - 1) {
+                        console.error("API Call failed after maximum retries:", error);
+                        return "Error: Could not generate content. Please try again later.";
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; 
+                }
+            }
+            return "Error: Unknown failure during API communication.";
+        }
+
+        // -----------------------------------------------------------------
+        // AI Feature: Project Summary Generation
+        // -----------------------------------------------------------------
+        async function generateProjectSummary(title, details) {
+            const systemPrompt = `You are a professional technical writer for a Senior Developer's portfolio. Your task is to transform a brief project title and description into a compelling, detailed case study summary. 
+            The tone must be professional, confident, and focus on technical achievements, impact, and scalability. 
+            The output must be approximately 300 words long and structured into three distinct paragraphs:
+            1. Introduction & Challenge: Introduce the project and the core problem it solves.
+            2. Technical Solution & Stack: Detail the technologies used (React, Node.js, Firestore etc.) and key architectural decisions.
+            3. Impact & Results: Quantify the success (e.g., transactions handled, performance gains).
+            Do not include a title or markdown headings.`;
+
+            const userQuery = `Project Title: ${title}\nProject Details: ${details}`;
+
+            return makeApiCall(systemPrompt, userQuery);
+        }
+
+        function showAIGenerationModal(titleId, detailsId) {
+            const modal = document.getElementById('ai-modal');
+            const loader = document.getElementById('ai-loader');
+            const output = document.getElementById('ai-output');
+
+            const title = document.getElementById(titleId).textContent;
+            const details = document.getElementById(detailsId).textContent;
+
+            // 1. Show modal and loading state
+            modal.classList.remove('hidden');
+            loader.classList.remove('hidden');
+            output.textContent = '';
+            
+            // Set modal title context
+            document.getElementById('modal-title').textContent = `Generated Case Study for: ${title}`;
+
+            // 2. Call the AI function
+            generateProjectSummary(title, details)
+                .then(generatedText => {
+                    // 3. Display the result
+                    output.textContent = generatedText;
+                })
+                .catch(error => {
+                    output.textContent = `Failed to generate summary: ${error.message}`;
+                })
+                .finally(() => {
+                    // 4. Hide loader
+                    loader.classList.add('hidden');
+                });
+        }
+
+
+        // -----------------------------------------------------------------
+        // CORE APPLICATION LOGIC
+        // -----------------------------------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // -----------------------------------------------------------------
+            // 1. On Load Hero Section Animation
+            // -----------------------------------------------------------------
+            const heroTitle = document.getElementById('hero-title');
+            const heroSubtitle = document.getElementById('hero-subtitle');
+            const heroCta = document.getElementById('hero-cta');
+
+            // Add 'loaded' class after a brief delay to trigger CSS transitions
+            setTimeout(() => {
+                heroTitle.classList.add('loaded');
+                heroSubtitle.classList.add('loaded');
+                heroCta.classList.add('loaded');
+            }, 100);
+
+            // -----------------------------------------------------------------
+            // 2. Typewriter Effect
+            // -----------------------------------------------------------------
+            const roles = [
+                "HI, I'M KAMAL UDDIN, A SENIOR DEVELOPER",
+                "HI, I'M KAMAL UDDIN, A FULL STACK DEVELOPER",
+                "HI, I'M KAMALUDDIN, A SOFTWARE ENGINEER",
+            ];
+            const typeTextElement = document.getElementById('typewriter-text');
+            let roleIndex = 0;
+            let charIndex = 0;
+            let isDeleting = false;
+
+            function typeWriter() {
+                const currentRole = roles[roleIndex];
+                let displayedText = currentRole.substring(0, charIndex);
+
+                // Add blinking cursor
+                typeTextElement.innerHTML = displayedText + '<span class="typewriter-cursor">|</span>';
+
+                if (!isDeleting) {
+                    // Typing
+                    if (charIndex < currentRole.length) {
+                        charIndex++;
+                        setTimeout(typeWriter, 80); // Typing speed
+                    } else {
+                        // Finished typing, start waiting then deleting
+                        isDeleting = true;
+                        setTimeout(typeWriter, 2000); // Wait time
+                    }
+                } else {
+                    // Deleting
+                    if (charIndex > 0) {
+                        charIndex--;
+                        setTimeout(typeWriter, 40); // Deleting speed
+                    } else {
+                        // Finished deleting, move to next role
+                        isDeleting = false;
+                        roleIndex = (roleIndex + 1) % roles.length;
+                        setTimeout(typeWriter, 500); // Pause before next role starts
+                    }
+                }
+            }
+
+            // Start the effect
+            setTimeout(typeWriter, 500); 
+
+            // -----------------------------------------------------------------
+            // 3. Custom Red Cursor Shadow
+            // -----------------------------------------------------------------
+            const cursorShadow = document.getElementById('cursor-shadow');
+            let mouseX = 0, mouseY = 0;
+            let currentX = 0, currentY = 0;
+            const smoothingFactor = 0.1; // Lower value for smoother lag
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                cursorShadow.style.opacity = '1'; // Make visible on first move
+            });
+
+            // Animation loop for smooth cursor movement
+            function animateCursor() {
+                currentX += (mouseX - currentX) * smoothingFactor;
+                currentY += (mouseY - currentY) * smoothingFactor;
+
+                cursorShadow.style.transform = `translate(${currentX}px, ${currentY}px)`;
+                
+                requestAnimationFrame(animateCursor);
+            }
+            animateCursor();
+
+
+            // -----------------------------------------------------------------
+            // 4. On Scroll (Intersection Observer) Animations
+            // -----------------------------------------------------------------
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('aos-animate');
+                        if (entry.target.id === 'reviews') {
+                            animateSatisfactionCircle();
+                        }
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.aos-item').forEach(item => {
+                observer.observe(item);
+            });
+
+
+            // -----------------------------------------------------------------
+            // 5. Client Satisfaction Circle Animation
+            // -----------------------------------------------------------------
+            function animateSatisfactionCircle() {
+                const circle = document.getElementById('satisfaction-progress');
+                const percentSpan = document.getElementById('satisfaction-percent');
+                
+                const offset = TOTAL_CIRCUMFERENCE - (SATISFACTION_RATE / 100) * TOTAL_CIRCUMFERENCE;
+                circle.style.strokeDashoffset = offset;
+
+                let currentPercent = 0;
+                const duration = 2000; 
+                const start = performance.now();
+
+                function updateCount(timestamp) {
+                    const elapsed = timestamp - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    currentPercent = Math.floor(progress * SATISFACTION_RATE);
+                    
+                    percentSpan.textContent = `${currentPercent}%`;
+
+                    if (progress < 1) {
+                        requestAnimationFrame(updateCount);
+                    } else {
+                        percentSpan.textContent = `${SATISFACTION_RATE}%`; 
+                    }
+                }
+                requestAnimationFrame(updateCount);
+            }
+
+
+            // -----------------------------------------------------------------
+            // 6. Infinite Scroll Pause/Resume on Hover
+            // -----------------------------------------------------------------
+            const skillsScroller = document.getElementById('skills-scroller');
+            const portfolioScroller = document.getElementById('portfolio-scroller');
+
+            function setupScrollInteraction(scrollerContainer) {
+                if (!scrollerContainer) return;
+                const inner = scrollerContainer.querySelector('.scroller-inner');
+                
+                scrollerContainer.addEventListener('mouseenter', () => {
+                    inner.classList.add('paused');
+                });
+
+                scrollerContainer.addEventListener('mouseleave', () => {
+                    inner.classList.remove('paused');
+                });
+            }
+
+            setupScrollInteraction(skillsScroller);
+            setupScrollInteraction(portfolioScroller);
+        });
+    </script>
+</body>
+</html>
